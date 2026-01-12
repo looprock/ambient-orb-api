@@ -57,6 +57,14 @@ func (h *SentimentHandler) HandleGetSentiment(w http.ResponseWriter, r *http.Req
 	ctx := r.Context()
 	yesterday := getYesterday()
 
+	// Get average for the keyword
+	average, err := thresholds.GetAverage(keyword)
+	if err != nil {
+		log.Printf("failed to get average: %v", err)
+		h.writeError(w, http.StatusInternalServerError, "failed to get keyword average")
+		return
+	}
+
 	// Try to get from cache first (if cache is available)
 	if h.cache != nil {
 		cached, err := h.cache.Get(ctx, keyword, yesterday)
@@ -68,9 +76,11 @@ func (h *SentimentHandler) HandleGetSentiment(w http.ResponseWriter, r *http.Req
 		if cached != nil {
 			// Cache hit
 			response := models.SentimentResponse{
-				Level:  cached.Level,
-				Count:  cached.Count,
-				Cached: true,
+				Level:   cached.Level,
+				Count:   cached.Count,
+				Cached:  true,
+				Keyword: keyword,
+				Average: average,
 			}
 			h.writeJSON(w, http.StatusOK, response)
 			return
@@ -94,9 +104,11 @@ func (h *SentimentHandler) HandleGetSentiment(w http.ResponseWriter, r *http.Req
 	}
 
 	response := models.SentimentResponse{
-		Level:  level,
-		Count:  count,
-		Cached: false,
+		Level:   level,
+		Count:   count,
+		Cached:  false,
+		Keyword: keyword,
+		Average: average,
 	}
 
 	h.writeJSON(w, http.StatusOK, response)

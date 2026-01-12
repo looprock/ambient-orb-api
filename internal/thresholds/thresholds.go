@@ -43,7 +43,7 @@ var keywordAverages = map[string]int{
 // High threshold: 20% above average
 func calculateThresholds(average int) KeywordThreshold {
 	low := int(float64(average) * 0.8)
-	high := int(float64(average) * 1.2)
+	high := int(float64(average) * 1.1)
 	return KeywordThreshold{
 		LowThreshold:  low,
 		HighThreshold: high,
@@ -87,4 +87,13 @@ func GetAllKeywords() []string {
 		keywords = append(keywords, k)
 	}
 	return keywords
+}
+
+// GetAverage returns the average value for a keyword
+func GetAverage(keyword string) (int, error) {
+	average, exists := keywordAverages[keyword]
+	if !exists {
+		return 0, fmt.Errorf("unknown keyword: %s", keyword)
+	}
+	return average, nil
 }

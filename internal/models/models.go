@@ -13,9 +13,11 @@ const (
 
 // SentimentResponse is the API response structure
 type SentimentResponse struct {
-	Level  SentimentLevel `json:"level"`
-	Count  int            `json:"count"`
-	Cached bool           `json:"cached"`
+	Level   SentimentLevel `json:"level"`
+	Count   int            `json:"count"`
+	Cached  bool           `json:"cached"`
+	Keyword string         `json:"keyword"`
+	Average int            `json:"average"`
 }
 
 // NewsAPIResponse represents the response from NewsAPI
