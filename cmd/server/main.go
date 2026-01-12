@@ -54,17 +54,21 @@ func main() {
 	// Setup router using Go 1.22 enhanced ServeMux
 	mux := http.NewServeMux()
 
-	// API routes
-	mux.HandleFunc("GET /api/sentiment/{keyword}", sentimentHandler.HandleGetSentiment)
-	mux.HandleFunc("GET /api/keywords", sentimentHandler.HandleListKeywords)
+	// Public routes (no authentication required)
 	mux.HandleFunc("GET /health", sentimentHandler.HandleHealthCheck)
 
-	// Apply middleware chain
+	// Protected API routes (require authentication)
+	apiMux := http.NewServeMux()
+	apiMux.HandleFunc("GET /api/sentiment/{keyword}", sentimentHandler.HandleGetSentiment)
+	apiMux.HandleFunc("GET /api/keywords", sentimentHandler.HandleListKeywords)
+
+	// Mount authenticated API routes under /api with auth middleware
+	mux.Handle("/api/", middleware.APIKeyAuth(apiKey)(apiMux))
+
+	// Apply middleware chain (auth is already applied to /api routes above)
 	handler := middleware.Recovery(
 		middleware.Logging(
-			middleware.CORS(
-				middleware.APIKeyAuth(apiKey)(mux),
-			),
+			middleware.CORS(mux),
 		),
 	)
 
