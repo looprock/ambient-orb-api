@@ -1,0 +1,201 @@
+LSL should query the API endpoint with a particular keyword from the keys below. The API endpoint should check if there is a redis cached value. If there is a value, that should be served. If there isn't, the equlivalent of: curl https://newsapi.org/v2/everything\?q\=kindness\&apiKey\=xxxxyyyy\&from\=2026-01-10\&to\=2026-01-10 | jq -r '.totalResults' should be executed where the API key comes from the environment variable NEWS_API_KEY and the to= and from= should both be yesterday's date. The resulting interger should be compared with the key below and return a value of low, mid, or high and that value should be cached in redis with a TTL of 24 hours. LSL get get a response of low, mid or high and set the color of the object according to the value for the key below.
+
+// kindness - Hot Pink
+// Monthly average: 64
+// base color: #FF69B4 (Hot Pink)
+// Low < 32
+vector COLOR_LOW = <1.000, 0.971, 0.988>;     // barely visible
+// 32 < Mid < 96
+vector COLOR_MID = <1.000, 0.706, 0.853>;     // midway
+// High > 96
+vector COLOR_HIGH = <1.000, 0.412, 0.706>;    // full color
+
+// happiness - Gold
+// Monthly average: 80
+// base color: #FFD700 (Gold)
+// Low < 40
+vector COLOR_LOW = <1.000, 0.989, 0.900>;    // barely visible
+// 40 < Mid < 120
+vector COLOR_MID = <1.000, 0.922, 0.500>;    // midway
+// High > 120
+vector COLOR_HIGH = <1.000, 0.843, 0.000>;   // full color
+
+// love - Crimson Red
+// Monthly average: 1494
+// base color: #DC143C (Crimson Red)
+// Low < 747
+vector COLOR_LOW = <0.986, 0.939, 0.947>;         // barely visible
+// 747 < Mid < 2241
+vector COLOR_MID = <0.931, 0.539, 0.618>;         // midway
+// High > 2241
+vector COLOR_HIGH = <0.863, 0.078, 0.235>;        // full color
+
+// peace - Sky Blue
+// Monthly average: 571
+// base color: #87CEEB (Sky Blue)
+// Low < 285
+vector COLOR_LOW = <0.947, 0.980, 0.992>;        // barely visible
+// 285 < Mid < 856
+vector COLOR_MID = <0.765, 0.904, 0.961>;        // midway
+// High > 856
+vector COLOR_HIGH = <0.529, 0.808, 0.922>;       // full color
+
+// breakthrough - Cyan
+// Monthly average: 142
+// base color: #00CED1 (Cyan)
+// Low < 71
+vector COLOR_LOW = <0.900, 0.980, 0.982>; // barely visible
+// 71 < Mid < 213
+vector COLOR_MID = <0.500, 0.904, 0.910>; // midway
+// High > 213
+vector COLOR_HIGH = <0.000, 0.808, 0.820>; // full color
+
+// recovery - Lime Green
+// Monthly average: 451
+// base color: #32CD32 (Lime Green)
+// Low < 225
+vector COLOR_LOW = <0.959, 0.980, 0.959>;     // barely visible
+// 225 < Mid < 676
+vector COLOR_MID = <0.598, 0.902, 0.598>;     // midway
+// High > 676
+vector COLOR_HIGH = <0.196, 0.804, 0.196>;    // full color
+
+// victory - Purple
+// Monthly average: 711
+// base color: #9370DB (Purple)
+// Low < 355
+vector COLOR_LOW = <0.947, 0.943, 0.986>;      // barely visible
+// 355 < Mid < 1066
+vector COLOR_MID = <0.788, 0.720, 0.929>;      // midway
+// High > 1066
+vector COLOR_HIGH = <0.576, 0.439, 0.859>;     // full color
+
+// growth - Dark Green
+// Monthly average: 1219
+// base color: #006400 (Dark Green)
+// Low < 609
+vector COLOR_LOW = <0.900, 0.969, 0.900>;       // barely visible
+// 609 < Mid < 1828
+vector COLOR_MID = <0.500, 0.696, 0.500>;       // midway
+// High > 1828
+vector COLOR_HIGH = <0.000, 0.392, 0.000>;      // full color
+
+// innovation - Magenta
+// Monthly average: 484
+// base color: #FF00FF (Magenta)
+// Low < 242
+vector COLOR_LOW = <1.000, 0.900, 1.000>;   // barely visible
+// 242 < Mid < 726
+vector COLOR_MID = <1.000, 0.500, 1.000>;   // midway
+// High > 726
+vector COLOR_HIGH = <1.000, 0.000, 1.000>;  // full color
+
+// agreement - Teal
+// Monthly average: 522
+// base color: #008B8B (Teal)
+// Low < 261
+vector COLOR_LOW = <0.900, 0.947, 0.947>;    // barely visible
+// 261 < Mid < 783
+vector COLOR_MID = <0.500, 0.773, 0.773>;    // midway
+// High > 783
+vector COLOR_HIGH = <0.000, 0.545, 0.545>;   // full color
+
+// war - Black
+// Monthly average: 2159
+// base color: #000000 (Black)
+// Low < 1079
+vector COLOR_LOW = <0.900, 0.900, 0.900>;          // barely visible
+// 1079 < Mid < 3238
+vector COLOR_MID = <0.500, 0.500, 0.500>;          // midway
+// High > 3238
+vector COLOR_HIGH = <0.000, 0.000, 0.000>;         // full color
+
+// violence - Dark Red
+// Monthly average: 391
+// base color: #8B0000 (Dark Red)
+// Low < 195
+vector COLOR_LOW = <0.947, 0.900, 0.900>;     // barely visible
+// 195 < Mid < 586
+vector COLOR_MID = <0.773, 0.500, 0.500>;     // midway
+// High > 586
+vector COLOR_HIGH = <0.545, 0.000, 0.000>;    // full color
+
+// sadness - Blue
+// Monthly average: 52
+// base color: #0000FF (Blue)
+// Low < 26
+vector COLOR_LOW = <0.900, 0.900, 1.000>;      // barely visible
+// 26 < Mid < 78
+vector COLOR_MID = <0.500, 0.500, 1.000>;      // midway
+// High > 78
+vector COLOR_HIGH = <0.000, 0.000, 1.000>;     // full color
+
+// anger - Orange Red
+// Monthly average: 139
+// base color: #FF4500 (Orange Red)
+// Low < 64
+vector COLOR_LOW = <1.000, 0.963, 0.900>;        // barely visible
+// 64 < Mid < 208
+vector COLOR_MID = <1.000, 0.635, 0.500>;        // midway
+// High > 208
+vector COLOR_HIGH = <1.000, 0.271, 0.000>;       // full color
+
+// crisis - Orange
+// Monthly average: 715
+// base color: #FFA500 (Orange)
+// Low < 357
+vector COLOR_LOW = <1.000, 0.982, 0.900>;       // barely visible
+// 357 < Mid < 1072
+vector COLOR_MID = <1.000, 0.824, 0.500>;       // midway
+// High > 1072
+vector COLOR_HIGH = <1.000, 0.647, 0.000>;      // full color
+
+// collapse - Saddle Brown
+// Monthly average: 205
+// base color: #8B4513 (Saddle Brown)
+// Low < 102
+vector COLOR_LOW = <0.947, 0.963, 0.937>;     // barely visible
+// 102 < Mid < 307
+vector COLOR_MID = <0.773, 0.635, 0.537>;     // midway
+// High > 307
+vector COLOR_HIGH = <0.545, 0.271, 0.075>;    // full color
+
+// conflict - Yellow
+// Monthly average: 374
+// base color: #FFFF00 (Yellow)
+// Low < 187
+vector COLOR_LOW = <1.000, 1.000, 0.900>;     // barely visible
+// 187 < Mid < 561
+vector COLOR_MID = <1.000, 1.000, 0.500>;     // midway
+// High > 561
+vector COLOR_HIGH = <1.000, 1.000, 0.000>;    // full color
+
+// scandal - Indigo
+// Monthly average: 122
+// base color: #4B0082 (Indigo)
+// Low < 61
+vector COLOR_LOW = <0.929, 0.900, 0.951>;      // barely visible
+// 61 < Mid < 183
+vector COLOR_MID = <0.647, 0.500, 0.755>;      // midway
+// High > 183
+vector COLOR_HIGH = <0.294, 0.000, 0.510>;     // full color
+
+// decline - Gray
+// Monthly average: 358
+// base color: #808080 (Gray)
+// Low < 179
+vector COLOR_LOW = <0.951, 0.951, 0.951>;      // barely visible
+// 179 < Mid < 537
+vector COLOR_MID = <0.751, 0.751, 0.751>;      // midway
+// High > 537
+vector COLOR_HIGH = <0.502, 0.502, 0.502>;     // full color
+
+// threat - Maroon
+// Monthly average: 582
+// base color: #800000 (Maroon)
+// Low < 291
+vector COLOR_LOW = <0.951, 0.900, 0.900>;       // barely visible
+// 291 < Mid < 873
+vector COLOR_MID = <0.751, 0.500, 0.500>;       // midway
+// High > 873
+vector COLOR_HIGH = <0.502, 0.000, 0.000>;      // full color

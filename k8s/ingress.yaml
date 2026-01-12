@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ambient-orb-ingress
+  namespace: ambient-orb
+  annotations:
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    # Uncomment for TLS with cert-manager
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: api.ambient-orb.example.com  # Change this to your domain
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ambient-orb-api
+            port:
+              number: 80
+  # Uncomment for TLS
+  # tls:
+  # - hosts:
+  #   - api.ambient-orb.example.com
+  #   secretName: ambient-orb-tls
